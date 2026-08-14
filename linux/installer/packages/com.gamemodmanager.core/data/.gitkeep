@@ -1,0 +1,4 @@
+# Package payload directory for com.gamemodmanager.core.
+#
+# The built gamemodmanager binary is copied here by assemble_installer.sh
+# at build time (the directory is git-ignored except for this placeholder).

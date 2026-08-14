@@ -7,7 +7,7 @@ Distribution packaging for GameModManager across all supported platforms.
 | Platform | Formats |
 |----------|---------|
 | Windows  | NSIS installer, portable standalone |
-| Linux    | AppImage, Flatpak, DEB/RPM installer, portable standalone |
+| Linux    | Qt Installer Framework (offline + online), AppImage, Flatpak, portable standalone |
 | macOS    | DMG |
 
 ## Build

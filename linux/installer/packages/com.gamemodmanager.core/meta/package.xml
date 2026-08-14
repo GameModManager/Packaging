@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Package metadata for the GameModManager core component.
+
+  @GMM_VERSION@ is substituted at build time by assemble_installer.sh with
+  the GMM_VERSION value from CMake.
+
+  Note: QtIFW has no <Mandatory> element. "Mandatory" is expressed with
+  <ForcedInstallation>true</ForcedInstallation> (the user cannot deselect
+  the component) combined with <Default>true</Default> (pre-selected).
+-->
+<Package>
+    <DisplayName>GameModManager Core</DisplayName>
+    <Description>Core application</Description>
+    <Version>@GMM_VERSION@</Version>
+    <ReleaseDate>2026-08-14</ReleaseDate>
+    <Default>true</Default>
+    <ForcedInstallation>true</ForcedInstallation>
+</Package>
