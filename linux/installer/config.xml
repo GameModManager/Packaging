@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Qt Installer Framework (QtIFW) configuration.
+
+  Template: the placeholders are substituted at build time by
+  assemble_installer.sh (driven from CMake with GMM_VERSION).
+-->
+<Installer>
+    <Name>GameModManager</Name>
+    <Version>@GMM_VERSION@</Version>
+    <Title>GameModManager Installer</Title>
+    <Publisher>GameModManager</Publisher>
+    <StartMenuDir>GameModManager</StartMenuDir>
+    <TargetDir>@HomeDir@/GameModManager</TargetDir>
+    <WizardDefaultWidth>800</WizardDefaultWidth>
+    <WizardDefaultHeight>500</WizardDefaultHeight>
+    <RemoteRepositories>
+        <Repository>
+            <Url>@GMM_REPOSITORY_URL@</Url>
+            <Enabled>1</Enabled>
+        </Repository>
+    </RemoteRepositories>
+</Installer>

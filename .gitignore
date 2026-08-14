@@ -6,3 +6,12 @@ CMakeFiles/
 cmake_install.cmake
 Makefile
 .ninja*
+
+# QtIFW package payloads — populated at build time by assemble_installer.sh
+linux/installer/packages/*/data/*
+!linux/installer/packages/*/data/.gitkeep
+
+# Installer staging + online repository
+linux/installer/.installer-stage/
+linux/installer/repository/
+*.run
