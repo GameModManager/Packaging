@@ -75,7 +75,7 @@ grep -E '/libQt6|/libicu|/libdouble-conversion|/libmd4c|/libb2|/libpcre2|/libhar
 grep -vxFf "$tmp/qt" "$tmp/all" > "$tmp/app" || true
 
 # Qt libs resolved from QT_ROOT may not appear via ldd of plugins alone.
-find "$QT_ROOT/lib" -maxdepth 1 -name 'libQt6*.so*' -o -maxdepth 1 -name 'libicu*.so*' | while read -r l; do echo "$l"; done >> "$tmp/qt"
+find "$QT_ROOT/lib" -maxdepth 1 \( -name 'libQt6*.so*' -o -name 'libicu*.so*' \) >> "$tmp/qt"
 sort -u "$tmp/qt" -o "$tmp/qt"
 
 while read -r lib; do
@@ -84,8 +84,6 @@ done < "$tmp/qt"
 while read -r lib; do
   skip "$(basename "$lib")" || cp -aL "$lib" "$OUT/lib/"
 done < "$tmp/app"
-# plugins' own deps
-for so in "$OUT"/plugins/*.so; do [ -f "$so" ]; done
 
 # Launcher.
 cat > "$OUT/gamemodmanager.sh" <<'LAUNCH'
