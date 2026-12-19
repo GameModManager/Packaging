@@ -35,6 +35,8 @@ mkdir -p "$OUT"/{bin,plugins,lib,qt/lib,qt/plugins,share/gamemodmanager}
 cp "$BUILD/gamemodmanager" "$OUT/bin/"
 cp "$BUILD"/plugins/*.so "$OUT/plugins/" 2>/dev/null || true
 [ -x "$BUILD/gmm_lootcli" ] && cp "$BUILD/gmm_lootcli" "$OUT/bin/" || true
+# LD_PRELOAD intercept libraries are searched for next to the binary.
+cp "$BUILD"/libgmm_*.so "$OUT/bin/" 2>/dev/null || true
 
 # Data that Core resolves relative to the binary.
 for d in resources themes; do
