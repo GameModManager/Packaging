@@ -16,4 +16,5 @@
     <ReleaseDate>2026-08-14</ReleaseDate>
     <Default>true</Default>
     <ForcedInstallation>true</ForcedInstallation>
+    <Script>installscript.qs</Script>
 </Package>

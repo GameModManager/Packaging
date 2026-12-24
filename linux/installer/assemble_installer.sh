@@ -9,10 +9,14 @@
 #   - update repository (--online):   repository/  (consumed by repogen consumers)
 #
 # Usage:
-#   assemble_installer.sh --binary <path> --version <ver> [options]
+#   assemble_installer.sh (--layout <dir> | --binary <path>) --version <ver> [options]
 #
 # Options:
-#   --binary <path>        Path to the built gamemodmanager binary (required)
+#   --layout <dir>         Portable layout produced by linux/standalone/assemble.sh
+#                          (bin/, lib/, qt/, plugins/, gamemodmanager.sh, ...).
+#                          This is what a working install needs.
+#   --binary <path>        Bare gamemodmanager binary (development only: it has
+#                          no bundled libraries and will not run on its own)
 #   --version <ver>        Version string, e.g. 0.3.16 (required)
 #   --online               Also build the online installer + update repository
 #   --repository-url <url> Repository URL embedded in the online installer.
@@ -42,6 +46,7 @@ REPOGEN="repogen"
 ONLINE=0
 REPO_URL=""
 BINARY=""
+LAYOUT=""
 VERSION=""
 
 usage() {
@@ -54,6 +59,7 @@ usage() {
 while [ $# -gt 0 ]; do
     case "$1" in
         --binary)        BINARY="$2";        shift 2 ;;
+        --layout)        LAYOUT="$2";        shift 2 ;;
         --version)       VERSION="$2";       shift 2 ;;
         --online)        ONLINE=1;           shift ;;
         --repository-url) REPO_URL="$2";     shift 2 ;;
@@ -70,8 +76,8 @@ while [ $# -gt 0 ]; do
     esac
 done
 
-if [ -z "${BINARY}" ]; then
-    echo "error: --binary is required" >&2
+if [ -z "${BINARY}" ] && [ -z "${LAYOUT}" ]; then
+    echo "error: --layout or --binary is required" >&2
     usage
     exit 1
 fi
@@ -84,7 +90,11 @@ fi
 # ---------------------------------------------------------------------------
 # Input validation
 # ---------------------------------------------------------------------------
-[ -f "${BINARY}" ] || { echo "error: built binary not found: ${BINARY}" >&2; exit 1; }
+if [ -n "${LAYOUT}" ]; then
+    [ -x "${LAYOUT}/gamemodmanager.sh" ] || { echo "error: not a portable layout: ${LAYOUT}" >&2; exit 1; }
+else
+    [ -f "${BINARY}" ] || { echo "error: built binary not found: ${BINARY}" >&2; exit 1; }
+fi
 [ -f "${SOURCE_DIR}/config.xml" ] || { echo "error: config.xml not found in ${SOURCE_DIR}" >&2; exit 1; }
 [ -f "${SOURCE_DIR}/packages/com.gamemodmanager.core/meta/package.xml" ] \
     || { echo "error: com.gamemodmanager.core package.xml not found in ${SOURCE_DIR}" >&2; exit 1; }
@@ -124,13 +134,17 @@ trap 'rm -rf "${STAGE_DIR}"' EXIT
 
 # 1. Copy the built binary into the package payload (source-tree data dir;
 #    it is git-ignored so it never gets committed).
-DATA_DIR="${SOURCE_DIR}/packages/com.gamemodmanager.core/data"
-mkdir -p "${DATA_DIR}"
-cp "${BINARY}" "${DATA_DIR}/gamemodmanager"
-chmod +x "${DATA_DIR}/gamemodmanager"
-
-# 2. Stage the package tree so package.xml can carry the real version.
 cp -R "${SOURCE_DIR}/packages/com.gamemodmanager.core" "${STAGE_DIR}/packages/"
+DATA_DIR="${STAGE_DIR}/packages/com.gamemodmanager.core/data"
+mkdir -p "${DATA_DIR}"
+if [ -n "${LAYOUT}" ]; then
+    cp -a "${LAYOUT}/." "${DATA_DIR}/"
+else
+    cp "${BINARY}" "${DATA_DIR}/gamemodmanager"
+    chmod +x "${DATA_DIR}/gamemodmanager"
+fi
+sed -i "s|<ReleaseDate>.*</ReleaseDate>|<ReleaseDate>$(date +%F)</ReleaseDate>|" \
+    "${STAGE_DIR}/packages/com.gamemodmanager.core/meta/package.xml"
 sed -i "s/@GMM_VERSION@/${VERSION}/g" \
     "${STAGE_DIR}/packages/com.gamemodmanager.core/meta/package.xml"
 
